@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赖老师 2027 年 1 月月历排期看板（只读分享版）</title>
+<style>
+:root {
+  --primary: #2F5597;
+  --primary-2: #4472C4;
+  --light: #EEF3FB;
+  --busy: #D9E2F3;
+  --warn-bg: #FFC7CE;
+  --warn-ink: #9C0006;
+  --ink: #1F2937;
+  --muted: #64748B;
+  --line: #E2E8F0;
+  --bg: #F7F9FC;
+  --card: #FFFFFF;
+  --green-bg: #E2EFDA;
+  --green-ink: #375623;
+  --amber-bg: #FFF2CC;
+  --amber-ink: #7F6000;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-size: 14px; line-height: 1.5;
+}
+.header {
+  background: linear-gradient(120deg, var(--primary) 0%, var(--primary-2) 100%);
+  color: #fff; padding: 22px 28px 18px;
+}
+.header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .3px; }
+.subtitle { margin: 6px 0 0; font-size: 13px; opacity: .88; }
+.header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+  border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.32);
+}
+.badge.admin { background: #E2EFDA; color: var(--green-ink); border-color: #C6E0B4; }
+.btn {
+  border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.14);
+  color: #fff; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px;
+}
+.btn:hover { background: rgba(255,255,255,.26); }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 20px 24px 40px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.kpi {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; box-shadow: 0 1px 3px rgba(15,23,42,.04);
+}
+.kpi-label { color: var(--muted); font-size: 12px; }
+.kpi-value { font-size: 26px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+.kpi-sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px;
+}
+.tabs { display: inline-flex; background: #E9EEF7; padding: 3px; border-radius: 9px; }
+.tab {
+  border: 0; background: transparent; color: var(--muted); padding: 6px 16px;
+  border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.panel {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,.04);
+}
+.calendar-scroll { overflow-x: auto; }
+.calendar {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px; padding: 12px; min-width: 910px; background: var(--bg);
+}
+.cal-head {
+  background: var(--primary-2); color: #fff; font-weight: 700; text-align: center;
+  padding: 9px 4px; font-size: 13px; border-radius: 8px;
+}
+.cal-cell {
+  min-height: 176px; border: 1px solid var(--line); border-radius: 10px;
+  background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; position: relative;
+}
+.cal-cell.empty { background: #F1F4F9; border-style: dashed; }
+.cal-cell.annual { background: #FFF5F5; border-color: #F3B7BE; }
+.cal-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.cal-date { font-size: 16px; font-weight: 700; color: var(--ink); }
+.cal-cell.annual .cal-date { color: var(--warn-ink); }
+.loc {
+  font-size: 11px; padding: 1px 7px; border-radius: 999px; white-space: nowrap;
+  background: #EDF2F7; color: #475569;
+}
+.loc.hefei { background: var(--busy); color: var(--primary); }
+.loc.malaysia { background: var(--green-bg); color: var(--green-ink); }
+.loc.canada { background: var(--amber-bg); color: var(--amber-ink); }
+.event {
+  font-size: 11.5px; line-height: 1.35; padding: 3px 6px; border-radius: 5px;
+  background: var(--light); border-left: 3px solid var(--primary-2); color: #1E3A5F;
+  word-break: break-word;
+}
+.event.fixed { background: #F3E8FF; border-left-color: #7C3AED; color: #4C1D95; }
+.event.annual { background: var(--warn-bg); border-left-color: var(--warn-ink); color: var(--warn-ink); font-weight: 600; }
+.event-topic { font-size: 10.5px; line-height: 1.3; opacity: .78; margin-top: 1px; font-weight: 500; }
+.note { font-size: 11px; color: var(--muted); word-break: break-word; }
+.edit-mini {
+  margin-top: auto; align-self: flex-start; border: 1px solid var(--line); background: #fff;
+  color: var(--primary); font-size: 11px; padding: 2px 8px; border-radius: 6px; cursor: pointer;
+}
+.edit-mini:hover { background: var(--light); border-color: var(--primary-2); }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1200px; }
+th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: center; white-space: nowrap; }
+th { background: var(--primary-2); color: #fff; font-weight: 600; position: sticky; top: 0; }
+tbody tr:nth-child(even) { background: #FAFCFF; }
+tbody tr.annual-row { background: #FFF5F5; }
+td.meeting { background: var(--busy); font-weight: 600; color: #1E3A5F; }
+.td-topic { font-size: 10.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+td.note-col { text-align: left; white-space: normal; min-width: 220px; color: var(--muted); }
+td.annual-row { color: var(--warn-ink); font-weight: 600; }
+.edit-row {
+  border: 1px solid var(--line); background: #fff; color: var(--primary);
+  padding: 3px 8px; border-radius: 6px; cursor: pointer; font-size: 11px;
+}
+.edit-row:hover { background: var(--light); }
+.status {
+  padding: 12px 16px; border-radius: 10px; background: var(--light); color: var(--primary);
+  margin-bottom: 14px; font-size: 13px;
+}
+.status.error { background: var(--warn-bg); color: var(--warn-ink); }
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none;
+  align-items: center; justify-content: center; padding: 16px; z-index: 50;
+}
+.modal-mask.show { display: flex; }
+.modal {
+  background: #fff; border-radius: 14px; width: min(760px, 100%); max-height: 90vh;
+  overflow-y: auto; box-shadow: 0 20px 50px rgba(15,23,42,.25);
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--line);
+}
+.modal-head h3 { margin: 0; font-size: 17px; }
+.modal-body { padding: 18px 20px; }
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+.field input, .field textarea {
+  width: 100%; border: 1px solid #CBD5E1; border-radius: 7px; padding: 7px 9px;
+  font-size: 13px; font-family: inherit; color: var(--ink); background: #fff;
+}
+.field input:focus, .field textarea:focus { outline: 2px solid #BFD3F2; border-color: var(--primary-2); }
+.field.wide { grid-column: 1 / -1; }
+.field.readonly input { background: #F1F5F9; color: var(--muted); }
+.modal-foot {
+  display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px;
+  border-top: 1px solid var(--line);
+}
+.btn-primary {
+  border: 0; background: var(--primary-2); color: #fff; padding: 8px 18px;
+  border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.btn-primary:hover { background: var(--primary); }
+.btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+.btn-secondary {
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+  padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 13px;
+}
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 80;
+  background: #1E293B; color: #fff; padding: 10px 16px; border-radius: 9px;
+  font-size: 13px; opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-grid { grid-template-columns: 1fr; }
+  .wrap { padding: 14px 12px 30px; }
+  .header { padding: 18px 14px; }
+}
+
+</style>
+</head>
+<body>
+<div class="header"><div class="header-top"><div>
+<h1 class="title">赖老师 2027 年 1 月月历排期看板</h1>
+<p class="subtitle">会议安排 · 行程与固定事项 · 只读分享版（无需登录，直接用浏览器打开）</p>
+</div><div class="header-actions"><span class="badge">只读分享版</span></div></div></div>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">本月会议场次</div><div class="kpi-value" id="kpiMeetings">—</div><div class="kpi-sub">按人员逐场统计</div></div>
+    <div class="kpi"><div class="kpi-label">参与人员</div><div class="kpi-value" id="kpiPeople">—</div><div class="kpi-sub">含月度会议参与人</div></div>
+    <div class="kpi"><div class="kpi-label">合肥停留</div><div class="kpi-value" id="kpiHefei">—</div><div class="kpi-sub">1/4 抵达 – 1/9</div></div>
+    <div class="kpi"><div class="kpi-label">特殊事项</div><div class="kpi-value" id="kpiNotes">—</div><div class="kpi-sub">年会 / 固定会议 / 预留</div></div>
+  </div>
+  <div class="toolbar">
+    <div class="tabs">
+      <button id="tabCalendar" class="tab active" type="button">月历视图</button>
+      <button id="tabTable" class="tab" type="button">排期明细</button>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--busy)"></i>常规会议</span>
+      <span><i class="dot" style="background:#F3E8FF;border:1px solid #7C3AED"></i>固定会议</span>
+      <span><i class="dot" style="background:var(--warn-bg)"></i>年会 / 不可排会</span>
+    </div>
+  </div>
+  <div id="calendarPanel" class="panel"></div>
+  <div id="tablePanel" class="panel" style="display:none"></div>
+</div>
+<script>
+
+(function(){
+  var DATA = {"fields": ["日期", "星期", "赖老师所在", "王欢", "王顺成", "方皓", "吴多霞", "leemyen", "Karmei", "阮菁卿", "Haini", "钱小羊", "备注"], "topics": {"王欢": "每周业绩分析会议", "王顺成": "每周业绩分析会议", "阮菁卿": "网规工作汇报", "吴多霞": "营运工作汇报", "Karmei": "人力工作汇报", "方皓": "清真工作汇报", "leemyen": "市场工作汇报"}, "dayTopics": {"1/1": "考核会议", "1/15": "目标追踪会议"}, "records": [{"_id": "1/1", "日期": "1/1", "星期": "周五", "赖老师所在": "加拿大", "王欢": "10:00-11:00", "王顺成": "11:00-12:00", "方皓": "", "吴多霞": "", "leemyen": "16:00-17:00", "Karmei": "14:00-15:00", "阮菁卿": "13:00-14:00", "Haini": "15:00-16:00", "备注": "考核会议（原固定日期1月3，因周末提前；检查上月目标+定下月目标）；12:00-13:00 午餐", "钱小羊": ""}, {"_id": "1/2", "日期": "1/2", "星期": "周六", "赖老师所在": "加拿大", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "在加拿大", "钱小羊": ""}, {"_id": "1/3", "日期": "1/3", "星期": "周日", "赖老师所在": "加拿大", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "在加拿大", "钱小羊": ""}, {"_id": "1/4", "日期": "1/4", "星期": "周一", "赖老师所在": "合肥", "王欢": "13:00-14:00", "王顺成": "14:00-15:30", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "抵达中国合肥", "钱小羊": ""}, {"_id": "1/5", "日期": "1/5", "星期": "周二", "赖老师所在": "合肥", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "13:00-14:00", "Karmei": "10:00-11:00", "阮菁卿": "", "Haini": "", "备注": "14:00-16:30 国际部经营复盘会（固定会议）", "钱小羊": ""}, {"_id": "1/6", "日期": "1/6", "星期": "周三", "赖老师所在": "合肥", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/7", "日期": "1/7", "星期": "周四", "赖老师所在": "合肥", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "14:00-15:00", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/8", "日期": "1/8", "星期": "周五", "赖老师所在": "合肥", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "年会，不排会议", "钱小羊": ""}, {"_id": "1/9", "日期": "1/9", "星期": "周六", "赖老师所在": "合肥", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/10", "日期": "1/10", "星期": "周日", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "返回马来西亚", "钱小羊": ""}, {"_id": "1/11", "日期": "1/11", "星期": "周一", "赖老师所在": "马来西亚", "王欢": "10:00-14:00", "王顺成": "15:00-21:00", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/12", "日期": "1/12", "星期": "周二", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "13:00-14:00", "Karmei": "14:00-15:00", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/13", "日期": "1/13", "星期": "周三", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/14", "日期": "1/14", "星期": "周四", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "13:00-14:00", "吴多霞": "10:00-11:00", "leemyen": "", "Karmei": "", "阮菁卿": "14:00-15:00", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/15", "日期": "1/15", "星期": "周五", "赖老师所在": "马来西亚", "王欢": "10:00-11:00", "王顺成": "11:00-12:00", "方皓": "", "吴多霞": "", "leemyen": "16:00-17:00", "Karmei": "14:00-15:00", "阮菁卿": "13:00-14:00", "Haini": "15:00-16:00", "备注": "目标追踪会议（原固定日期1月16，因周末提前）；12:00-13:00 午餐", "钱小羊": ""}, {"_id": "1/16", "日期": "1/16", "星期": "周六", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/17", "日期": "1/17", "星期": "周日", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/18", "日期": "1/18", "星期": "周一", "赖老师所在": "马来西亚", "王欢": "10:00-14:00", "王顺成": "15:00-21:00", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/19", "日期": "1/19", "星期": "周二", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "13:00-14:00", "Karmei": "14:00-15:00", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/20", "日期": "1/20", "星期": "周三", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/21", "日期": "1/21", "星期": "周四", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "14:00-15:00", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/22", "日期": "1/22", "星期": "周五", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/23", "日期": "1/23", "星期": "周六", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/24", "日期": "1/24", "星期": "周日", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/25", "日期": "1/25", "星期": "周一", "赖老师所在": "马来西亚", "王欢": "10:00-14:00", "王顺成": "15:00-21:00", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/26", "日期": "1/26", "星期": "周二", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "13:00-14:00", "Karmei": "14:00-15:00", "阮菁卿": "", "Haini": "", "备注": "9:00-12:00 审核店老板班表（每月26日固定预留，不排会议）", "钱小羊": ""}, {"_id": "1/27", "日期": "1/27", "星期": "周三", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/28", "日期": "1/28", "星期": "周四", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "13:00-14:00", "吴多霞": "10:00-11:00", "leemyen": "", "Karmei": "", "阮菁卿": "14:00-15:00", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/29", "日期": "1/29", "星期": "周五", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "13:00-15:30 国际部目标发布会（固定会议）", "钱小羊": ""}, {"_id": "1/30", "日期": "1/30", "星期": "周六", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}, {"_id": "1/31", "日期": "1/31", "星期": "周日", "赖老师所在": "马来西亚", "王欢": "", "王顺成": "", "方皓": "", "吴多霞": "", "leemyen": "", "Karmei": "", "阮菁卿": "", "Haini": "", "备注": "", "钱小羊": ""}]};
+  var PEOPLE = ["王欢","王顺成","方皓","吴多霞","leemyen","Karmei","阮菁卿","Haini","钱小羊"];
+  var WEEKDAYS = ["周一","周二","周三","周四","周五","周六","周日"];
+  var FIELDS = DATA.fields;
+  var TOPICS = DATA.topics, DAY_TOPICS = DATA.dayTopics;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function dayNum(r){return parseInt(String(r["日期"]||"").split("/")[1],10)||0;}
+  function sorted(){return DATA.records.slice().sort(function(a,b){return dayNum(a)-dayNum(b);});}
+  function locClass(l){return l==="合肥"?"hefei":l==="马来西亚"?"malaysia":l==="加拿大"?"canada":"";}
+  function eventsOf(row){
+    var list=[],dt=DAY_TOPICS[String(row["日期"]||"")]||"";
+    PEOPLE.forEach(function(p){var v=row[p];if(v&&String(v).trim())list.push({time:String(v).split("-")[0].trim(),text:String(v)+" "+p,topic:dt||(TOPICS[p]||""),fixed:false});});
+    var note=String(row["备注"]||"");
+    if(note.indexOf("固定会议")>=0)list.forEach(function(x){x.fixed=true;});
+    list.sort(function(a,b){return a.time.localeCompare(b.time);});
+    return list;
+  }
+  function renderKpis(){
+    var rows=sorted(),meetings=0,people={};
+    rows.forEach(function(r){PEOPLE.forEach(function(p){if(r[p]&&String(r[p]).trim()){meetings++;people[p]=true;}});});
+    document.getElementById("kpiMeetings").textContent=meetings;
+    document.getElementById("kpiPeople").textContent=Object.keys(people).length;
+    document.getElementById("kpiHefei").textContent=rows.filter(function(r){return r["赖老师所在"]==="合肥";}).length+" 天";
+    document.getElementById("kpiNotes").textContent=rows.filter(function(r){return r["备注"]&&String(r["备注"]).trim();}).length+" 项";
+  }
+  function renderCalendar(){
+    var by={};sorted().forEach(function(r){by[String(r["日期"])]=r;});
+    var h='<div class="calendar-scroll"><div class="calendar">';
+    WEEKDAYS.forEach(function(w){h+='<div class="cal-head">'+esc(w)+"</div>";});
+    for(var week=0;week<5;week++)for(var wd=0;wd<7;wd++){
+      var day=week*7+wd-3;
+      if(day<1||day>31){h+='<div class="cal-cell empty"></div>';continue;}
+      var row=by["1/"+day];if(!row){h+='<div class="cal-cell"></div>';continue;}
+      var note=String(row["备注"]||""),isAnnual=note.indexOf("年会")>=0,evs=eventsOf(row),loc=String(row["赖老师所在"]||"");
+      h+='<div class="cal-cell'+(isAnnual?" annual":"")+'">';
+      h+='<div class="cal-top"><span class="cal-date">'+esc(row["日期"])+'</span>'+(loc?'<span class="loc '+locClass(loc)+'">'+esc(loc)+"</span>":"")+"</div>";
+      if(isAnnual)h+='<div class="event annual">年会 · 不排会议</div>';
+      evs.forEach(function(ev){h+='<div class="event'+(ev.fixed?" fixed":"")+'">'+esc(ev.text)+(ev.topic?'<div class="event-topic">'+esc(ev.topic)+"</div>":"")+"</div>";});
+      if(note&&!isAnnual)h+='<div class="note">'+esc(note)+"</div>";
+      h+="</div>";
+    }
+    h+="</div></div>";
+    document.getElementById("calendarPanel").innerHTML=h;
+  }
+  function renderTable(){
+    var h='<div class="table-scroll"><table><thead><tr>';
+    FIELDS.forEach(function(f){h+="<th>"+esc(f)+"</th>";});
+    h+="</tr></thead><tbody>";
+    sorted().forEach(function(r){
+      var isAnnual=String(r["备注"]||"").indexOf("年会")>=0,dt=DAY_TOPICS[String(r["日期"]||"")]||"";
+      h+="<tr"+(isAnnual?' class="annual-row"':"")+">";
+      FIELDS.forEach(function(f){
+        var v=r[f]?String(r[f]):"",cls="";
+        if(PEOPLE.indexOf(f)>=0&&v)cls=' class="meeting"';
+        if(f==="备注")cls=' class="note-col"';
+        var topic=PEOPLE.indexOf(f)>=0&&v?(dt||(TOPICS[f]||"")):"";
+        h+="<td"+cls+">"+esc(v)+(topic?'<div class="td-topic">'+esc(topic)+"</div>":"")+"</td>";
+      });
+      h+="</tr>";
+    });
+    h+="</tbody></table></div>";
+    document.getElementById("tablePanel").innerHTML=h;
+  }
+  document.getElementById("tabCalendar").onclick=function(){document.getElementById("calendarPanel").style.display="";document.getElementById("tablePanel").style.display="none";this.classList.add("active");document.getElementById("tabTable").classList.remove("active");};
+  document.getElementById("tabTable").onclick=function(){document.getElementById("calendarPanel").style.display="none";document.getElementById("tablePanel").style.display="";this.classList.add("active");document.getElementById("tabCalendar").classList.remove("active");};
+  renderKpis();renderCalendar();renderTable();
+})();
+
+</script>
+</body>
+</html>

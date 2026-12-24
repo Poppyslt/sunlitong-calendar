@@ -280,7 +280,16 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
   }
   document.getElementById("tabCalendar").onclick=function(){document.getElementById("calendarPanel").style.display="";document.getElementById("tablePanel").style.display="none";this.classList.add("active");document.getElementById("tabTable").classList.remove("active");};
   document.getElementById("tabTable").onclick=function(){document.getElementById("calendarPanel").style.display="none";document.getElementById("tablePanel").style.display="";this.classList.add("active");document.getElementById("tabCalendar").classList.remove("active");};
-  renderKpis();renderCalendar();renderTable();
+  function boot(){renderKpis();renderCalendar();renderTable();}
+  boot();
+  if(window.fetch){
+    fetch("data.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      if(d&&d.records&&d.records.length){
+        DATA=d;FIELDS=DATA.fields;TOPICS=DATA.topics||{};DAY_TOPICS=DATA.dayTopics||{};
+        boot();
+      }
+    }).catch(function(){});
+  }
 })();
 
 </script>

@@ -1,8 +1,2 @@
-/admin.html
-  Cache-Control: no-cache, no-store, must-revalidate
-
-/data.json
-  Cache-Control: no-cache, no-store, must-revalidate
-
-/
+/*
   Cache-Control: no-cache

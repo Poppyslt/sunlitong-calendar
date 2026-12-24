@@ -100,7 +100,10 @@ a{color:var(--primary-2);}
 </div>
 <script>
 (function(){
-  var ADMIN_HASH = "0121a1841bd766797b174cec31efd0d96ac2a8c6096a2440e6d8651dabec33a4";
+  var ADMIN_HASHES = [
+    "b52f586bc924cd4bd3722262091d15960b955914668a31726a19a20038caa02a",
+    "caeb4e3ae8618b5d99e829d60b2a0f8b2142501de849b35d67ad32dacabaabb7"
+  ];
   var REPO = "Poppyslt/sunlitong-calendar";
   var DATA_PATH = "data.json";
   var DRAFT_KEY = "sunlitong_admin_draft_v1";
@@ -235,7 +238,7 @@ a{color:var(--primary-2);}
     var pw=$("pw").value;
     if(!pw){$("lockMsg").textContent="请输入口令";return;}
     sha256(pw).then(function(h){
-      if(h===ADMIN_HASH){
+      if(ADMIN_HASHES.indexOf(h)>=0){
         $("lock").style.display="none";$("app").style.display="";
         $("pat").value=localStorage.getItem(PAT_KEY)||"";
         $("pat").addEventListener("change",function(){localStorage.setItem(PAT_KEY,$("pat").value.trim());});

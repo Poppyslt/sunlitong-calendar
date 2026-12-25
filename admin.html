@@ -68,6 +68,8 @@ a{color:var(--primary-2);}
 .event.annual{background:var(--warn-bg);border-left-color:var(--warn-ink);color:var(--warn-ink);font-weight:600;}
 .event-topic{font-size:10.5px;line-height:1.3;opacity:.78;margin-top:1px;font-weight:500;}
 .note{font-size:11px;color:var(--muted);word-break:break-word;}
+.note.fixed-note{background:#F3E8FF;border-left:3px solid #7C3AED;color:#4C1D95;padding:3px 6px;border-radius:5px;font-weight:500;}
+.note-cell.fixed-note{background:#F3E8FF;}
 .edit-mini{margin-top:auto;align-self:flex-start;border:1px solid var(--line);background:#fff;color:var(--primary);font-size:11px;padding:2px 8px;border-radius:6px;}
 .cal-cell:hover .edit-mini{background:var(--light);border-color:var(--primary-2);}
 .td-topic{font-size:10.5px;font-weight:400;color:var(--muted);margin-top:2px;}
@@ -227,7 +229,7 @@ a{color:var(--primary-2);}
     var rows=sortedRecords(),body="";
     rows.forEach(function(r,idx){
       body+="<tr>"+fields.map(function(f){
-        var cls=f==="备注"?"note-cell":(f==="日期"||f==="星期"?"date-cell":"");
+        var cls=f==="备注"?"note-cell"+(isFixedNote(r[f])?" fixed-note":""):(f==="日期"||f==="星期"?"date-cell":"");
         return '<td class="'+cls+'"><input type="text" data-row="'+idx+'" data-field="'+esc(f)+'" value="'+esc(r[f]||"")+'"></td>';
       }).join("")+"</tr>";
     });
@@ -251,6 +253,7 @@ a{color:var(--primary-2);}
     if(tag)return tag;
     return dt||(state.topics[p]||"");
   }
+  function isFixedNote(note){return /固定会议|目标追踪会议|考核会议|固定预留/.test(String(note||""));}
   function noteEvents(note){
     var out=[];
     String(note||"").split(/[；;]/).forEach(function(part){
@@ -285,7 +288,7 @@ a{color:var(--primary-2);}
       h+='<div class="cal-top"><span class="cal-date">'+esc(key)+'</span>'+(loc?'<span class="loc '+locClass(loc)+'">'+esc(loc)+"</span>":"")+"</div>";
       if(isAnnual)h+='<div class="event annual">年会 · 不排会议</div>';
       evs.forEach(function(ev){h+='<div class="event'+(ev.fixed?" fixed":"")+'">'+esc(ev.text)+(ev.topic?'<div class="event-topic">'+esc(ev.topic)+"</div>":"")+"</div>";});
-      if(note&&!isAnnual)h+='<div class="note">'+esc(note)+"</div>";
+      if(note&&!isAnnual)h+='<div class="note'+(isFixedNote(note)?" fixed-note":"")+'">'+esc(note)+"</div>";
       h+='<button class="edit-mini" type="button" data-edit-day="'+esc(key)+'">编辑这一天</button>';
       h+="</div>";
     }

@@ -108,6 +108,9 @@ body {
 .event.annual { background: var(--warn-bg); border-left-color: var(--warn-ink); color: var(--warn-ink); font-weight: 600; }
 .event-topic { font-size: 10.5px; line-height: 1.3; opacity: .78; margin-top: 1px; font-weight: 500; }
 .note { font-size: 11px; color: var(--muted); word-break: break-word; }
+.note.fixed-note { background: #F3E8FF; border-left: 3px solid #7C3AED; color: #4C1D95; padding: 3px 6px; border-radius: 5px; font-weight: 500; }
+td.note-col.fixed-note { background: #F3E8FF; color: #4C1D95; }
+
 .edit-mini {
   margin-top: auto; align-self: flex-start; border: 1px solid var(--line); background: #fff;
   color: var(--primary); font-size: 11px; padding: 2px 8px; border-radius: 6px; cursor: pointer;
@@ -250,6 +253,7 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
     });
     return tags.join(" / ");
   }
+  function isFixedNote(note){return /固定会议|目标追踪会议|考核会议|固定预留/.test(String(note||""));}
   function noteEvents(note){
     var out=[];
     String(note||"").split(/[；;]/).forEach(function(part){
@@ -290,7 +294,7 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
       h+='<div class="cal-top"><span class="cal-date">'+esc(row["日期"])+'</span>'+(loc?'<span class="loc '+locClass(loc)+'">'+esc(loc)+"</span>":"")+"</div>";
       if(isAnnual)h+='<div class="event annual">年会 · 不排会议</div>';
       evs.forEach(function(ev){h+='<div class="event'+(ev.fixed?" fixed":"")+'">'+esc(ev.text)+(ev.topic?'<div class="event-topic">'+esc(ev.topic)+"</div>":"")+"</div>";});
-      if(note&&!isAnnual)h+='<div class="note">'+esc(note)+"</div>";
+      if(note&&!isAnnual)h+='<div class="note'+(isFixedNote(note)?" fixed-note":"")+'">'+esc(note)+"</div>";
       h+="</div>";
     }
     h+="</div></div>";
@@ -306,7 +310,7 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
       FIELDS.forEach(function(f){
         var v=r[f]?String(r[f]):"";if(f==="备注")v=cleanNote(v);var cls="";
         if(PEOPLE.indexOf(f)>=0&&v)cls=' class="meeting"';
-        if(f==="备注")cls=' class="note-col"';
+        if(f==="备注")cls=' class="note-col'+(isFixedNote(v)?" fixed-note":"")+'"';
         var topic=PEOPLE.indexOf(f)>=0&&v?topicsOfCell(v,f,dt):"";
         h+="<td"+cls+">"+esc(v)+(topic?'<div class="td-topic">'+esc(topic)+"</div>":"")+"</td>";
       });

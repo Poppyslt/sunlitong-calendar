@@ -234,9 +234,25 @@ a{color:var(--primary-2);}
   }
 
   function locClass(l){return l==="合肥"?"hefei":l==="马来西亚"?"malaysia":l==="加拿大"?"canada":"";}
+  var TAG_TOPIC={"考核":"考核会议","业绩分析":"每周业绩分析会议","目标追踪":"目标追踪会议"};
+  function slotsOf(v,p){
+    var out=[];
+    String(v||"").split(/[；;]/).forEach(function(part){
+      var s=part.trim();if(!s)return;
+      var m=s.match(/^(\d{1,2}:\d{2})-(\d{1,2}:\d{2})(.*)$/);
+      if(m)out.push({time:m[1],text:m[1]+"-"+m[2]+" "+p+(m[3].trim()?" "+m[3].trim():""),tag:m[3].trim()});
+      else out.push({time:s.split("-")[0].trim(),text:s+" "+p,tag:""});
+    });
+    return out;
+  }
+  function topicOf(tag,p,dt){
+    if(tag&&TAG_TOPIC[tag])return TAG_TOPIC[tag];
+    if(tag)return tag;
+    return dt||(state.topics[p]||"");
+  }
   function eventsOf(row){
     var list=[],dt=state.dayTopics[String(row["日期"]||"")]||"";
-    PEOPLE.forEach(function(p){var v=row[p];if(v&&String(v).trim())list.push({time:String(v).split("-")[0].trim(),text:String(v)+" "+p,topic:dt||(state.topics[p]||""),fixed:false});});
+    PEOPLE.forEach(function(p){slotsOf(row[p],p).forEach(function(s){list.push({time:s.time,text:s.text,topic:topicOf(s.tag,p,dt),fixed:false});});});
     var note=String(row["备注"]||"");
     if(note.indexOf("固定会议")>=0)list.forEach(function(x){x.fixed=true;});
     list.sort(function(a,b){return a.time.localeCompare(b.time);});

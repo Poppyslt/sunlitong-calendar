@@ -251,11 +251,22 @@ a{color:var(--primary-2);}
     if(tag)return tag;
     return dt||(state.topics[p]||"");
   }
+  function noteEvents(note){
+    var out=[];
+    String(note||"").split(/[；;]/).forEach(function(part){
+      var m=part.trim().match(/^【日程】\s*(\d{1,2}:\d{2})-(\d{1,2}:\d{2})\s*(.+)$/);
+      if(m)out.push({time:m[1],text:m[1]+"-"+m[2]+" "+m[3].trim(),topic:"",fixed:true});
+    });
+    return out;
+  }
+  function cleanNote(note){
+    return String(note||"").replace(/【日程】\s*\d{1,2}:\d{2}-\d{1,2}:\d{2}\s*[^；;]*/g,"").replace(/^[；;\s]+|[；;\s]+$/g,"");
+  }
   function eventsOf(row){
     var list=[],dt=state.dayTopics[String(row["日期"]||"")]||"";
     PEOPLE.forEach(function(p){slotsOf(row[p],p).forEach(function(s){list.push({time:s.time,text:s.text,topic:topicOf(s.tag,p,dt),fixed:false});});});
     var note=String(row["备注"]||"");
-    if(note.indexOf("固定会议")>=0)list.forEach(function(x){x.fixed=true;});
+    noteEvents(note).forEach(function(ev){list.push(ev);});
     list.sort(function(a,b){return a.time.localeCompare(b.time);});
     return list;
   }
@@ -269,7 +280,7 @@ a{color:var(--primary-2);}
       if(day<1||day>31){h+='<div class="cal-cell empty"></div>';continue;}
       var key="1/"+day,row=by[key];
       if(!row){h+='<div class="cal-cell"></div>';continue;}
-      var note=String(row["备注"]||""),isAnnual=note.indexOf("年会")>=0,evs=eventsOf(row),loc=String(row["赖老师所在"]||"");
+      var note=cleanNote(row["备注"]),isAnnual=note.indexOf("年会")>=0,evs=eventsOf(row),loc=String(row["赖老师所在"]||"");
       h+='<div class="cal-cell'+(isAnnual?" annual":"")+'" data-day="'+esc(key)+'">';
       h+='<div class="cal-top"><span class="cal-date">'+esc(key)+'</span>'+(loc?'<span class="loc '+locClass(loc)+'">'+esc(loc)+"</span>":"")+"</div>";
       if(isAnnual)h+='<div class="event annual">年会 · 不排会议</div>';

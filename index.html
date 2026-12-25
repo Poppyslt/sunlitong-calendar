@@ -253,6 +253,7 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
     });
     return tags.join(" / ");
   }
+  function mins(t){var m=String(t||"").match(/^(\d{1,2}):(\d{2})/);return m?parseInt(m[1],10)*60+parseInt(m[2],10):9999;}
   function isFixedNote(note){return /固定会议|目标追踪会议|考核会议|固定预留/.test(String(note||""));}
   function noteEvents(note){
     var out=[];
@@ -270,7 +271,7 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
     PEOPLE.forEach(function(p){slotsOf(row[p],p).forEach(function(s){list.push({time:s.time,text:s.text,topic:topicOf(s.tag,p,dt),fixed:false});});});
     var note=String(row["备注"]||"");
     noteEvents(note).forEach(function(ev){list.push(ev);});
-    list.sort(function(a,b){return a.time.localeCompare(b.time);});
+    list.sort(function(a,b){return mins(a.time)-mins(b.time);});
     return list;
   }
   function renderKpis(){

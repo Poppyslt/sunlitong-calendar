@@ -440,3 +440,15 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
   tick();setInterval(tick,250);
 })();
 </script>
+<script>
+/* 线下一起工作主题：英文显示修正 */
+(function(){
+  function lang(){try{return localStorage.getItem('sunlitong_lang_v1')==='en'?'en':'zh'}catch(e){return 'zh'}}
+  function tick(){
+    if(lang()!=='en')return;
+    var els=document.querySelectorAll('.event-topic,.td-topic'),i,t;
+    for(i=0;i<els.length;i++){t=els[i].textContent;if(t.indexOf('线下一起工作')>=0)els[i].textContent='On-site Working Together + Weekly Performance Review';}
+  }
+  tick();setInterval(tick,250);
+})();
+</script>

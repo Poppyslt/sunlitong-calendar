@@ -192,35 +192,84 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
 </head>
 <body>
 <div class="header"><div class="header-top"><div>
-<h1 class="title">赖老师 2027 年 1 月月历排期看板</h1>
-<p class="subtitle">会议安排 · 行程与固定事项 · 只读分享版（无需登录，直接用浏览器打开）</p>
-</div><div class="header-actions"><span class="badge">只读分享版</span></div></div></div>
+<h1 class="title" data-i18n="title">赖老师 2027 年 1 月月历排期看板</h1>
+<p class="subtitle" data-i18n="subtitle">会议安排 · 行程与固定事项 · 只读分享版（无需登录，直接用浏览器打开）</p>
+</div><div class="header-actions"><span class="badge" data-i18n="badge">只读分享版</span><button class="btn" id="langBtn" type="button">EN</button></div></div></div>
 <div class="wrap">
   <div class="toolbar">
     <div class="tabs">
-      <button id="tabCalendar" class="tab active" type="button">月历视图</button>
-      <button id="tabTable" class="tab" type="button">排期明细</button>
+      <button id="tabCalendar" class="tab active" data-i18n="tabCal" type="button">月历视图</button>
+      <button id="tabTable" class="tab" data-i18n="tabTable" type="button">排期明细</button>
     </div>
     <div class="legend">
-      <span><i class="dot" style="background:var(--busy)"></i>常规会议</span>
-      <span><i class="dot" style="background:#F3E8FF;border:1px solid #7C3AED"></i>固定会议</span>
-      <span><i class="dot" style="background:var(--warn-bg)"></i>年会 / 不可排会</span>
-      <span class="loc-hint">日期右上角：赖老师所在地</span>
+      <span><i class="dot" style="background:var(--busy)"></i><span data-i18n="legend1">常规会议</span></span>
+      <span><i class="dot" style="background:#F3E8FF;border:1px solid #7C3AED"></i><span data-i18n="legend2">固定会议</span></span>
+      <span><i class="dot" style="background:var(--warn-bg)"></i><span data-i18n="legend3">年会 / 不可排会</span></span>
+      <span class="loc-hint" data-i18n="locHint">日期右上角：赖老师所在地</span>
     </div>
   </div>
   <div id="calendarPanel" class="panel"></div>
   <div id="tablePanel" class="panel" style="display:none"></div>
   <div class="kpis">
-    <div class="kpi"><div class="kpi-label">本月会议场次</div><div class="kpi-value" id="kpiMeetings">—</div><div class="kpi-sub">按人员逐场统计</div></div>
-    <div class="kpi"><div class="kpi-label">参与人员</div><div class="kpi-value" id="kpiPeople">—</div><div class="kpi-sub">含月度会议参与人</div></div>
-    <div class="kpi"><div class="kpi-label">合肥停留</div><div class="kpi-value" id="kpiHefei">—</div><div class="kpi-sub">1/5 – 1/9</div></div>
-    <div class="kpi"><div class="kpi-label">特殊事项</div><div class="kpi-value" id="kpiNotes">—</div><div class="kpi-sub">年会 / 固定会议 / 预留</div></div>
+    <div class="kpi"><div class="kpi-label" data-i18n="kpi1">本月会议场次</div><div class="kpi-value" id="kpiMeetings">—</div><div class="kpi-sub" data-i18n="kpi1s">按人员逐场统计</div></div>
+    <div class="kpi"><div class="kpi-label" data-i18n="kpi2">参与人员</div><div class="kpi-value" id="kpiPeople">—</div><div class="kpi-sub" data-i18n="kpi2s">含月度会议参与人</div></div>
+    <div class="kpi"><div class="kpi-label" data-i18n="kpi3">合肥停留</div><div class="kpi-value" id="kpiHefei">—</div><div class="kpi-sub" data-i18n="kpi3s">1/5 – 1/9</div></div>
+    <div class="kpi"><div class="kpi-label" data-i18n="kpi4">特殊事项</div><div class="kpi-value" id="kpiNotes">—</div><div class="kpi-sub" data-i18n="kpi4s">年会 / 固定会议 / 预留</div></div>
   </div>
 </div>
 <script>
 
 (function(){
   var DATA = {"fields":["日期","星期","赖老师所在","王欢","王顺成","方皓","吴多霞","leemyen","Karmei","阮菁卿","Haini","钱小羊","备注"],"topics":{"王欢":"每周业绩分析会议","王顺成":"每周业绩分析会议","方皓":"清真工作汇报","吴多霞":"营运工作汇报","leemyen":"市场工作汇报","Karmei":"人力工作汇报","阮菁卿":"网规工作汇报"},"dayTopics":{"1/15":"目标追踪会议","1/4":"考核会议"},"records":[{"_id":"1/1","日期":"1/1","星期":"周五","赖老师所在":"加拿大","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":"在加拿大"},{"_id":"1/2","日期":"1/2","星期":"周六","赖老师所在":"加拿大","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":"在加拿大"},{"_id":"1/3","日期":"1/3","星期":"周日","赖老师所在":"加拿大","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":"在加拿大"},{"_id":"1/4","日期":"1/4","星期":"周一","赖老师所在":"广州","王欢":"10:00-11:00 考核；11:00-12:00 业绩分析","王顺成":"12:40-13:40 考核；13:40-15:10 业绩分析","方皓":"","吴多霞":"9:00-10:00","leemyen":"18:10-19:10","Karmei":"16:10-17:10","阮菁卿":"15:10-16:10","Haini":"17:10-18:10","钱小羊":"","备注":"抵达中国广州；考核会议（检查上月目标+定下月目标）；12:00-12:40 午餐"},{"_id":"1/5","日期":"1/5","星期":"周二","赖老师所在":"合肥","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"13:00-14:00","Karmei":"10:00-11:00","阮菁卿":"","Haini":"","钱小羊":"","备注":"【日程】14:00-16:30 国际部经营复盘会（固定会议）"},{"_id":"1/6","日期":"1/6","星期":"周三","赖老师所在":"合肥","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/7","日期":"1/7","星期":"周四","赖老师所在":"合肥","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"14:00-15:00","Haini":"","钱小羊":"","备注":""},{"_id":"1/8","日期":"1/8","星期":"周五","赖老师所在":"合肥","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":"年会，不排会议"},{"_id":"1/9","日期":"1/9","星期":"周六","赖老师所在":"合肥","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":"【日程】9:00-19:00 国际部2026年度复盘&2027目标发布会议"},{"_id":"1/10","日期":"1/10","星期":"周日","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":"返回马来西亚"},{"_id":"1/11","日期":"1/11","星期":"周一","赖老师所在":"马来西亚","王欢":"10:00-14:00","王顺成":"15:00-21:00","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/12","日期":"1/12","星期":"周二","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"13:00-14:00","Karmei":"14:00-15:00","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/13","日期":"1/13","星期":"周三","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/14","日期":"1/14","星期":"周四","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"13:00-14:00","吴多霞":"10:00-11:00","leemyen":"","Karmei":"","阮菁卿":"14:00-15:00","Haini":"","钱小羊":"","备注":""},{"_id":"1/15","日期":"1/15","星期":"周五","赖老师所在":"马来西亚","王欢":"10:00-11:00","王顺成":"11:00-12:00","方皓":"","吴多霞":"9:00-10:00","leemyen":"16:00-17:00","Karmei":"14:00-15:00","阮菁卿":"13:00-14:00","Haini":"15:00-16:00","钱小羊":"","备注":"目标追踪会议（原固定日期1月16，因周末提前）；12:00-13:00 午餐"},{"_id":"1/16","日期":"1/16","星期":"周六","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/17","日期":"1/17","星期":"周日","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/18","日期":"1/18","星期":"周一","赖老师所在":"马来西亚","王欢":"10:00-14:00","王顺成":"15:00-21:00","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/19","日期":"1/19","星期":"周二","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"13:00-14:00","Karmei":"14:00-15:00","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/20","日期":"1/20","星期":"周三","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/21","日期":"1/21","星期":"周四","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"14:00-15:00","Haini":"","钱小羊":"","备注":""},{"_id":"1/22","日期":"1/22","星期":"周五","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/23","日期":"1/23","星期":"周六","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/24","日期":"1/24","星期":"周日","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/25","日期":"1/25","星期":"周一","赖老师所在":"马来西亚","王欢":"10:00-14:00","王顺成":"15:00-21:00","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/26","日期":"1/26","星期":"周二","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"13:00-14:00","Karmei":"14:00-15:00","阮菁卿":"","Haini":"","钱小羊":"","备注":"【日程】9:00-12:00 审核店老板班表（每月26日固定预留，不排会议）"},{"_id":"1/27","日期":"1/27","星期":"周三","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/28","日期":"1/28","星期":"周四","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"13:00-14:00","吴多霞":"10:00-11:00","leemyen":"","Karmei":"","阮菁卿":"14:00-15:00","Haini":"","钱小羊":"","备注":""},{"_id":"1/29","日期":"1/29","星期":"周五","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":"【日程】13:00-15:30 国际部目标发布会（固定会议）"},{"_id":"1/30","日期":"1/30","星期":"周六","赖老师所在":"马来西亚","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""},{"_id":"1/31","日期":"1/31","星期":"周日","赖老师所在":"新加坡","王欢":"","王顺成":"","方皓":"","吴多霞":"","leemyen":"","Karmei":"","阮菁卿":"","Haini":"","钱小羊":"","备注":""}]};
+  var LANG = "zh";
+  var LANG_KEY = "sunlitong_lang_v1";
+  var UI = {
+    zh: {title:"赖老师 2027 年 1 月月历排期看板",subtitle:"会议安排 · 行程与固定事项 · 只读分享版（无需登录，直接用浏览器打开）",badge:"只读分享版",btn:"EN",tabCal:"月历视图",tabTable:"排期明细",legend1:"常规会议",legend2:"固定会议",legend3:"年会 / 不可排会",locHint:"日期右上角：赖老师所在地",kpi1:"本月会议场次",kpi1s:"按人员逐场统计",kpi2:"参与人员",kpi2s:"含月度会议参与人",kpi3:"合肥停留",kpi3s:"1/5 – 1/9",kpi4:"特殊事项",kpi4s:"年会 / 固定会议 / 预留",annual:"年会 · 不排会议"},
+    en: {title:"Lai's January 2027 Schedule Calendar",subtitle:"Meetings · Travel & Fixed Items · Read-only (no login required)",badge:"Read-only",btn:"中文",tabCal:"Calendar",tabTable:"Detail Table",legend1:"Regular Meeting",legend2:"Fixed Meeting",legend3:"Annual Gala / No Meetings",locHint:"Top-right of each date: Lai's location",kpi1:"Meetings This Month",kpi1s:"Counted per person & session",kpi2:"Participants",kpi2s:"Incl. monthly meeting attendees",kpi3:"Days in Hefei",kpi3s:"Jan 5 – Jan 9",kpi4:"Special Items",kpi4s:"Gala / Fixed / Reserved",annual:"Annual Gala · No Meetings"}
+  };
+  var PHRASES = {
+    "国际部2026年度复盘&2027目标发布会议":"International Dept 2026 Annual Review & 2027 Goal Launch Meeting",
+    "审核店老板班表（每月26日固定预留，不排会议）":"Store Owners' Shift Review (fixed monthly reservation, no meetings)",
+    "国际部经营复盘会（固定会议）":"International Dept Business Review (Fixed Meeting)",
+    "国际部目标发布会（固定会议）":"International Dept Goal Launch Meeting (Fixed Meeting)",
+    "考核会议（检查上月目标+定下月目标）":"Performance Review Meeting (check last month's goals + set next month's goals)",
+    "原固定日期1月16，因周末提前":"originally fixed on Jan 16, moved up due to weekend",
+    "检查上月目标+定下月目标":"check last month's goals + set next month's goals",
+    "目标追踪会议":"Goal Tracking Meeting","考核会议":"Performance Review Meeting",
+    "国际部经营复盘会":"International Dept Business Review","国际部目标发布会":"International Dept Goal Launch Meeting",
+    "每周业绩分析会议":"Weekly Performance Review","网规工作汇报":"Online Compliance Report",
+    "营运工作汇报":"Operations Report","人力工作汇报":"HR Report",
+    "清真工作汇报":"Halal Report","市场工作汇报":"Marketing Report",
+    "年会，不排会议":"Annual Gala · No Meetings","年会 · 不排会议":"Annual Gala · No Meetings","抵达中国广州":"Arrived in Guangzhou, China",
+    "抵达中国合肥":"Arrived in Hefei, China","返回马来西亚":"Returned to Malaysia",
+    "在加拿大":"In Canada","固定预留":"fixed reservation","固定会议":"Fixed Meeting",
+    "业绩分析":"Performance","午餐":"Lunch","考核":"Review",
+    "王欢":"Wang Huan","王顺成":"Wang Shuncheng","方皓":"Fang Hao","吴多霞":"Wu Duoxia",
+    "阮菁卿":"Ruan Jingqing","钱小羊":"Qian Xiaoyang",
+    "加拿大":"Canada","广州":"Guangzhou","合肥":"Hefei","马来西亚":"Malaysia","新加坡":"Singapore",
+    "周一":"Mon","周二":"Tue","周三":"Wed","周四":"Thu","周五":"Fri","周六":"Sat","周日":"Sun",
+    "日期":"Date","星期":"Weekday","赖老师所在":"Lai's Location","备注":"Notes",
+    " 天":" days"," 项":" items"
+  };
+  var PHRASE_KEYS = Object.keys(PHRASES).sort(function(a,b){return b.length-a.length;});
+  function tr(s){
+    if(LANG!=="en")return String(s==null?"":s);
+    var out=String(s==null?"":s);
+    for(var i=0;i<PHRASE_KEYS.length;i++){var k=PHRASE_KEYS[i];if(out.indexOf(k)>=0)out=out.split(k).join(PHRASES[k]);}
+    return out;
+  }
+  function applyUi(){
+    var u=UI[LANG]||UI.zh;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"),function(el){
+      var key=el.getAttribute("data-i18n");if(u[key]!=null)el.textContent=u[key];
+    });
+    var b=document.getElementById("langBtn");if(b)b.textContent=u.btn;
+  }
+  function toggleLang(){
+    LANG=LANG==="zh"?"en":"zh";
+    try{localStorage.setItem(LANG_KEY,LANG);}catch(e){}
+    applyUi();boot();
+  }
   var PEOPLE = ["王欢","王顺成","方皓","吴多霞","leemyen","Karmei","阮菁卿","Haini","钱小羊"];
   var WEEKDAYS = ["周一","周二","周三","周四","周五","周六","周日"];
   var FIELDS = DATA.fields;
@@ -281,23 +330,23 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
     rows.forEach(function(r){meetings+=eventsOf(r).length;PEOPLE.forEach(function(p){if(r[p]&&String(r[p]).trim())people[p]=true;});});
     document.getElementById("kpiMeetings").textContent=meetings;
     document.getElementById("kpiPeople").textContent=Object.keys(people).length;
-    document.getElementById("kpiHefei").textContent=rows.filter(function(r){return r["赖老师所在"]==="合肥";}).length+" 天";
-    document.getElementById("kpiNotes").textContent=rows.filter(function(r){return r["备注"]&&String(r["备注"]).trim();}).length+" 项";
+    document.getElementById("kpiHefei").textContent=tr(rows.filter(function(r){return r["赖老师所在"]==="合肥";}).length+" 天");
+    document.getElementById("kpiNotes").textContent=tr(rows.filter(function(r){return r["备注"]&&String(r["备注"]).trim();}).length+" 项");
   }
   function renderCalendar(){
     var by={};sorted().forEach(function(r){by[String(r["日期"])]=r;});
     var h='<div class="calendar-scroll"><div class="calendar">';
-    WEEKDAYS.forEach(function(w){h+='<div class="cal-head">'+esc(w)+"</div>";});
+    WEEKDAYS.forEach(function(w){h+='<div class="cal-head">'+esc(tr(w))+"</div>";});
     for(var week=0;week<5;week++)for(var wd=0;wd<7;wd++){
       var day=week*7+wd-3;
       if(day<1||day>31){h+='<div class="cal-cell empty"></div>';continue;}
       var row=by["1/"+day];if(!row){h+='<div class="cal-cell"></div>';continue;}
       var note=cleanNote(row["备注"]),isAnnual=note.indexOf("年会")>=0,evs=eventsOf(row),loc=String(row["赖老师所在"]||"");
       h+='<div class="cal-cell'+(isAnnual?" annual":"")+'">';
-      h+='<div class="cal-top"><span class="cal-date">'+esc(row["日期"])+'</span>'+(loc?'<span class="loc '+locClass(loc)+'">'+esc(loc)+"</span>":"")+"</div>";
-      if(isAnnual)h+='<div class="event annual">年会 · 不排会议</div>';
-      evs.forEach(function(ev){h+='<div class="event'+(ev.fixed?" fixed":"")+'">'+esc(ev.text)+(ev.topic?'<div class="event-topic">'+esc(ev.topic)+"</div>":"")+"</div>";});
-      if(note&&!isAnnual)h+='<div class="note'+(isFixedNote(note)?" fixed-note":"")+'">'+esc(note)+"</div>";
+      h+='<div class="cal-top"><span class="cal-date">'+esc(row["日期"])+'</span>'+(loc?'<span class="loc '+locClass(loc)+'">'+esc(tr(loc))+"</span>":"")+"</div>";
+      if(isAnnual)h+='<div class="event annual">'+esc(tr("年会 · 不排会议"))+"</div>";
+      evs.forEach(function(ev){h+='<div class="event'+(ev.fixed?" fixed":"")+'">'+esc(tr(ev.text))+(ev.topic?'<div class="event-topic">'+esc(tr(ev.topic))+"</div>":"")+"</div>";});
+      if(note&&!isAnnual)h+='<div class="note'+(isFixedNote(note)?" fixed-note":"")+'">'+esc(tr(note))+"</div>";
       h+="</div>";
     }
     h+="</div></div>";
@@ -305,7 +354,7 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
   }
   function renderTable(){
     var h='<div class="table-scroll"><table><thead><tr>';
-    FIELDS.forEach(function(f){h+="<th>"+esc(f)+"</th>";});
+    FIELDS.forEach(function(f){h+="<th>"+esc(tr(f))+"</th>";});
     h+="</tr></thead><tbody>";
     sorted().forEach(function(r){
       var isAnnual=String(r["备注"]||"").indexOf("年会")>=0,dt=DAY_TOPICS[String(r["日期"]||"")]||"";
@@ -315,7 +364,7 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
         if(PEOPLE.indexOf(f)>=0&&v)cls=' class="meeting"';
         if(f==="备注")cls=' class="note-col'+(isFixedNote(v)?" fixed-note":"")+'"';
         var topic=PEOPLE.indexOf(f)>=0&&v?topicsOfCell(v,f,dt):"";
-        h+="<td"+cls+">"+esc(v)+(topic?'<div class="td-topic">'+esc(topic)+"</div>":"")+"</td>";
+        h+="<td"+cls+">"+esc(tr(v))+(topic?'<div class="td-topic">'+esc(tr(topic))+"</div>":"")+"</td>";
       });
       h+="</tr>";
     });
@@ -325,7 +374,9 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
   document.getElementById("tabCalendar").onclick=function(){document.getElementById("calendarPanel").style.display="";document.getElementById("tablePanel").style.display="none";this.classList.add("active");document.getElementById("tabTable").classList.remove("active");};
   document.getElementById("tabTable").onclick=function(){document.getElementById("calendarPanel").style.display="none";document.getElementById("tablePanel").style.display="";this.classList.add("active");document.getElementById("tabCalendar").classList.remove("active");};
   function boot(){renderKpis();renderCalendar();renderTable();}
-  boot();
+  try{LANG=localStorage.getItem(LANG_KEY)==="en"?"en":"zh";}catch(e){}
+  var langBtn=document.getElementById("langBtn");if(langBtn)langBtn.onclick=toggleLang;
+  applyUi();boot();
   if(window.fetch){
     fetch("data.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){
       if(d&&d.records&&d.records.length){

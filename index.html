@@ -390,3 +390,53 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
 </script>
 </body>
 </html>
+<script>
+/* 预约会议（绿色固定日期框）运行时补丁 */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.cal-cell.booked{background:#F1F8EC;border-color:#A9D08E}.cal-cell.booked .cal-date{color:#274E13}.event.booked{background:var(--green-bg);border-left-color:#375623;color:#274E13}.note-col.booked-cell{color:#274E13;font-weight:500}';
+  (document.head||document.documentElement).appendChild(st);
+  var EN={'13:00-14:00 殷一行 开斋节与春节2份方案评审（1/20前定稿）【雪总+赖老师】':'13:00-14:00 Yin Yixing - Hari Raya & Chinese New Year: 2 Proposal Reviews (finalize by Jan 20) [Mr. Xue + Lai]','13:00-14:00 殷一行 2027年马来行动计划1份评审（1/30过审）【雪总+赖老师】':'13:00-14:00 Yin Yixing - 2027 Malaysia Action Plan: 1 Review (approval on Jan 30) [Mr. Xue + Lai]'};
+  var RE=/^【预约】\s*(\d{1,2}:\d{2})\s*[-–—]\s*(\d{1,2}:\d{2})\s*([\s\S]+)$/;
+  function lang(){try{return localStorage.getItem('sunlitong_lang_v1')==='en'?'en':'zh'}catch(e){return 'zh'}}
+  function en(t){return EN[t]||t.replace(/殷一行/g,'Yin Yixing').replace(/雪总/g,'Mr. Xue').replace(/赖老师/g,'Lai').replace(/开斋节/g,'Hari Raya').replace(/春节/g,'Chinese New Year').replace(/方案评审/g,'Proposal Review').replace(/评审/g,'Review').replace(/前定稿/g,'finalize by').replace(/过审/g,'approval by')}
+  function tx(core){return lang()==='en'?en(core):core}
+  function cells(){
+    var list=document.querySelectorAll('.cal-cell'),i,j,n,t,segs,rest,made,m,core,d,seg,k,tds,s0,s,lg,sp,ref,blk,lb,want;
+    for(i=0;i<list.length;i++){
+      var notes=list[i].querySelectorAll('.note');
+      for(j=0;j<notes.length;j++){
+        n=notes[j];t=n.textContent.replace(/^\s+|\s+$/g,'');
+        if(t.indexOf('【预约】')<0)continue;
+        segs=t.split(/[；;]/);rest=[];made=false;
+        for(k=0;k<segs.length;k++){
+          seg=segs[k].replace(/^\s+|\s+$/g,'');if(!seg)continue;
+          m=seg.match(RE);
+          if(m){made=true;core=m[1]+'-'+m[2]+' '+m[3].replace(/^\s+|\s+$/g,'');d=document.createElement('div');d.className='event booked';d.textContent=tx(core);n.parentNode.insertBefore(d,n);}
+          else rest.push(seg);
+        }
+        if(made){if(list[i].className.indexOf('booked')<0)list[i].className+=' booked';if(rest.length)n.textContent=rest.join('；');else n.parentNode.removeChild(n);}
+      }
+    }
+    tds=document.querySelectorAll('td.note-col');
+    for(i=0;i<tds.length;i++){
+      t=tds[i].textContent;if(t.indexOf('【预约】')<0)continue;
+      segs=t.split(/[；;]/);
+      for(k=0;k<segs.length;k++){s0=segs[k].replace(/^\s+|\s+$/g,'');m=s0.match(RE);if(m){core=m[1]+'-'+m[2]+' '+m[3].replace(/^\s+|\s+$/g,'');segs[k]=tx(core);}}
+      tds[i].textContent=segs.join('；');
+      if(tds[i].className.indexOf('booked-cell')<0)tds[i].className+=' booked-cell';
+    }
+    lg=document.querySelector('.legend');
+    if(lg&&!lg.querySelector('[data-booked-legend]')){
+      sp=document.createElement('span');sp.setAttribute('data-booked-legend','1');
+      sp.innerHTML='<i class="dot" style="background:var(--green-bg);border:1px solid #375623"></i><span></span>';
+      ref=lg.querySelector('[data-i18n="legend2"]');blk=ref?ref.parentNode:null;
+      if(blk&&blk.parentNode)blk.parentNode.insertBefore(sp,blk.nextSibling);else lg.appendChild(sp);
+    }
+    lb=document.querySelector('[data-booked-legend] span');
+    if(lb){want=lang()==='en'?'Booked Meeting':'预约会议';if(lb.textContent!==want)lb.textContent=want;}
+  }
+  function tick(){try{cells()}catch(e){}}
+  tick();setInterval(tick,250);
+})();
+</script>

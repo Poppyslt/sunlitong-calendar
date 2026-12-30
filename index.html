@@ -452,3 +452,16 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
   tick();setInterval(tick,250);
 })();
 </script>
+<script>
+/* 1/25 新增会议英文文案 */
+(function(){
+  var EN='13:00-14:30 Next Month Key Priorities Review Meeting - Draft International Dept Monthly Priorities One-Pager';
+  function lang(){try{return localStorage.getItem('sunlitong_lang_v1')==='en'?'en':'zh'}catch(e){return 'zh'}}
+  function tick(){
+    if(lang()!=='en')return;
+    var els=document.querySelectorAll('.event,.note-col'),i,t;
+    for(i=0;i<els.length;i++){t=els[i].textContent;if(t.indexOf('下月重点工作事项审核会议')>=0)els[i].textContent=EN;}
+  }
+  tick();setInterval(tick,250);
+})();
+</script>

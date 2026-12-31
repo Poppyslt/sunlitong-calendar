@@ -481,3 +481,18 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
   tick();setInterval(tick,250);
 })();
 </script>
+<script>
+/* 1/5 方皓「食安工作汇报」英文文案 */
+(function(){
+  function lang(){try{return localStorage.getItem('sunlitong_lang_v1')==='en'?'en':'zh'}catch(e){return 'zh'}}
+  function tick(){
+    if(lang()!=='en')return;
+    var root=document.body;if(!root)return;
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+    while((n=w.nextNode())){
+      if(n.nodeValue&&n.nodeValue.indexOf('食安工作汇报')>=0)n.nodeValue=n.nodeValue.split('食安工作汇报').join('Food Safety Work Report');
+    }
+  }
+  tick();setInterval(tick,250);
+})();
+</script>

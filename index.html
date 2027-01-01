@@ -496,3 +496,169 @@ td.annual-row { color: var(--warn-ink); font-weight: 600; }
   tick();setInterval(tick,250);
 })();
 </script>
+<script>
+(function(){
+var DB='https://sunlitong-lxj-todo-default-rtdb.firebaseio.com/bookings.json';
+var BOOKINGS=[],CURDAY='',TOAST_T=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function en(){try{return localStorage.getItem('sunlitong_lang_v1')==='en';}catch(e){return false;}}
+function mins(t){var m=String(t||'').match(/^(\d{1,2}):(\d{2})$/);return m?(+m[1])*60+(+m[2]):-1;}
+function norm(t){var m=String(t||'').trim().match(/^(\d{1,2}):(\d{2})$/);return m?String(+m[1]).padStart(2,'0')+':'+m[2]:'';}
+function ov(a,b,c,d){return a<d&&c<b;}
+function noticeText(){
+return en()
+? 'Booking only: you may add your own time slot, but cannot delete or edit anyone else\'s meeting. Format: HH:MM-HH:MM / Booker / Meeting Topic. Please choose an empty slot only (existing meetings, annual gala and fixed reservations are unavailable).'
+: '预约说明：仅可新增自己的预约时段，不可删除或修改他人会议。填写格式：开始时间-结束时间 / 预约人 / 会议主题。请只选择空档期，已有会议、年会及固定预留时段不可预约。';
+}
+function toast(msg){
+var el=$('bkToast');if(!el){el=document.createElement('div');el.id='bkToast';document.body.appendChild(el);}
+el.textContent=msg;el.className='bk-toast show';
+if(TOAST_T)clearTimeout(TOAST_T);TOAST_T=setTimeout(function(){el.className='bk-toast';},3200);
+}
+function ranges(cell){
+var out=[],els=cell.querySelectorAll('.event,.note'),i,j,ms,p,s,e;
+for(i=0;i<els.length;i++){
+if(els[i].getAttribute('data-bk'))continue;
+ms=els[i].textContent.match(/(\d{1,2}:\d{2})\s*[-–—]\s*(\d{1,2}:\d{2})/g)||[];
+for(j=0;j<ms.length;j++){
+p=ms[j].match(/(\d{1,2}:\d{2})\s*[-–—]\s*(\d{1,2}:\d{2})/);
+s=mins(p[1]);e=mins(p[2]);if(s>=0&&e>s)out.push([s,e]);
+}
+}
+return out;
+}
+function insertSorted(cell,el,start){
+var evs=cell.querySelectorAll('.event'),i,t;
+for(i=0;i<evs.length;i++){
+if(evs[i].getAttribute('data-bk'))continue;
+t=evs[i].textContent.match(/^(\d{1,2}:\d{2})/);
+if(t&&mins(t[1])>start){cell.insertBefore(el,evs[i]);return;}
+}
+var ns=cell.querySelectorAll('.note');
+if(ns.length)cell.insertBefore(el,ns[0]);
+else{var b=cell.querySelector('.bk-btn');if(b)cell.insertBefore(el,b);else cell.appendChild(el);}
+}
+function apply(){
+var cells=document.querySelectorAll('.cal-cell'),i,j,k,cell,day,dEl,list,old,ev,tp,b;
+for(i=0;i<cells.length;i++){
+cell=cells[i];dEl=cell.querySelector('.cal-date');if(!dEl)continue;
+day=String(dEl.textContent||'').trim();cell.setAttribute('data-day',day);
+if(!cell.classList.contains('empty')&&!cell.querySelector('.bk-btn')){
+b=document.createElement('button');b.type='button';b.className='bk-btn';b.setAttribute('data-bk-btn','1');
+b.textContent=en()?'Book Slot':'预约时段';cell.appendChild(b);
+}else if(cell.querySelector('.bk-btn')){
+cell.querySelector('.bk-btn').textContent=en()?'Book Slot':'预约时段';
+}
+old=cell.querySelectorAll('[data-bk="1"]');
+for(k=0;k<old.length;k++)old[k].parentNode.removeChild(old[k]);
+list=BOOKINGS.filter(function(x){return x.day===day;});
+list.sort(function(a,b){return mins(a.start)-mins(b.start);});
+for(j=0;j<list.length;j++){
+var x=list[j];ev=document.createElement('div');ev.className='event booked';ev.setAttribute('data-bk','1');
+ev.textContent=x.start+'-'+x.end+' '+x.booker+' '+x.topic;
+tp=document.createElement('div');tp.className='event-topic';tp.textContent=x.topic;ev.appendChild(tp);
+insertSorted(cell,ev,mins(x.start));
+if(cell.className.indexOf('booked')<0)cell.className+=' booked';
+}
+}
+if($('bkNotice'))$('bkNotice').textContent=noticeText();
+if($('bkRule'))$('bkRule').textContent=noticeText();
+}
+function load(){
+fetch(DB,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+.then(function(o){BOOKINGS=Object.keys(o||{}).map(function(k){var v=o[k]&&typeof o[k]==='object'?o[k]:{};v._id=k;return v;})
+.filter(function(x){return x.day&&x.start&&x.end&&x.booker&&x.topic;});apply();})
+.catch(function(){});
+}
+function cellOf(day){
+var cs=document.querySelectorAll('.cal-cell'),i,d;
+for(i=0;i<cs.length;i++){d=cs[i].querySelector('.cal-date');if(d&&String(d.textContent||'').trim()===day)return cs[i];}
+return null;
+}
+function openModal(day){
+var cell=cellOf(day);if(!cell)return;
+CURDAY=day;
+$('bkTitle').textContent=(en()?'Book a Slot · ':'预约时段 · ')+day;
+$('bkRule').textContent=noticeText();
+$('bkBusy').textContent=(en()?'Occupied slots: ':'当天已占用时段：')+
+(cell.classList.contains('annual')?(en()?'Annual Gala - no booking':'年会 · 不可预约'):
+(ranges(cell).map(function(r){return String(Math.floor(r[0]/60)).padStart(2,'0')+':'+String(r[0]%60).padStart(2,'0')+'-'+String(Math.floor(r[1]/60)).padStart(2,'0')+':'+String(r[1]%60).padStart(2,'0');}).join('、')||(en()?'None':'无')));
+$('bkStart').value='';$('bkEnd').value='';$('bkBooker').value='';$('bkTopic').value='';
+$('bkMsg').textContent='';$('bkMsg').className='bk-msg';
+$('bkSubmit').textContent=en()?'Submit Booking':'提交预约';
+$('bkCancel').textContent=en()?'Cancel':'取消';
+$('bkX').textContent='×';
+['bkStart','bkBooker','bkTopic'].forEach(function(id){$(id).placeholder=id==='bkStart'?(en()?'09:00':'09:00'):(id==='bkBooker'?(en()?'Your name':'预约人姓名'):(en()?'Meeting topic':'会议主题'));});
+$('bkEnd').placeholder='10:00';
+$('bkMask').classList.add('show');
+setTimeout(function(){try{$('bkStart').focus();}catch(e){}},50);
+}
+function closeModal(){$('bkMask').classList.remove('show');}
+function fail(m){var el=$('bkMsg');el.textContent=m;el.className='bk-msg err';}
+function submit(){
+var s=norm($('bkStart').value),e=norm($('bkEnd').value),booker=String($('bkBooker').value||'').trim(),topic=String($('bkTopic').value||'').trim();
+var s1=mins(s),e1=mins(e),cell=cellOf(CURDAY),i,r;
+if(s1<0||e1<0)return fail(en()?'Please enter times as HH:MM (e.g. 09:00).':'请按 HH:MM 格式填写时间，例如 09:00。');
+if(e1<=s1)return fail(en()?'End time must be after start time.':'结束时间必须晚于开始时间。');
+if(s1<480||e1>1320)return fail(en()?'Available window is 08:00-22:00.':'预约时段需在 08:00-22:00 之间。');
+if(!booker||!topic)return fail(en()?'Please fill in booker and meeting topic.':'请填写预约人和会议主题。');
+if(!cell||cell.classList.contains('annual'))return fail(en()?'This date does not accept bookings.':'该日期不可预约。');
+var rs=ranges(cell);
+for(i=0;i<rs.length;i++){r=rs[i];if(ov(s1,e1,r[0],r[1]))return fail(en()?'This slot overlaps an existing meeting. Please pick an empty slot.':'该时段与已有会议重叠，请选择空档期。');}
+for(i=0;i<BOOKINGS.length;i++){r=BOOKINGS[i];if(r.day===CURDAY&&ov(s1,e1,mins(r.start),mins(r.end)))return fail(en()?'This slot has just been booked. Please choose another.':'该时段已被预约，请改选其他空档。');}
+var btn=$('bkSubmit');btn.disabled=true;
+fetch(DB,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({day:CURDAY,start:s,end:e,booker:booker,topic:topic,created:new Date().toISOString()})})
+.then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+.then(function(){btn.disabled=false;closeModal();toast(en()?'Booking submitted. It will appear on the calendar shortly.':'预约已提交，稍后会显示在月历上。');load();})
+.catch(function(err){btn.disabled=false;fail((en()?'Submit failed: ':'提交失败：')+err.message);});
+}
+function init(){
+var st=document.createElement('style');
+st.textContent='.bk-notice{margin:10px 0;padding:9px 12px;border:1px solid #A9D08E;background:#F1F8EC;border-radius:8px;color:#274E13;font-size:12.5px;line-height:1.5}'
++'.bk-btn{margin-top:6px;align-self:flex-start;border:1px solid #A9D08E;background:#fff;color:#274E13;font-size:11px;padding:2px 8px;border-radius:6px;cursor:pointer}'
++'.bk-btn:hover{background:#E2EFDA}.bk-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9999}'
++'.bk-mask.show{display:flex}.bk-modal{background:#fff;border-radius:14px;width:min(520px,100%);max-height:90vh;overflow-y:auto;box-shadow:0 20px 50px rgba(15,23,42,.25);font-family:inherit;color:#1F2937}'
++'.bk-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #E5E7EB;font-size:16px}'
++'.bk-head button{border:0;background:none;font-size:22px;cursor:pointer;color:#64748B}.bk-body{padding:16px 18px}'
++'.bk-rule{background:#F1F8EC;border:1px solid #A9D08E;color:#274E13;border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.55;margin-bottom:10px}'
++'.bk-busy{font-size:12px;color:#475569;margin-bottom:12px;word-break:break-word}.bk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
++'.bk-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#475569}.bk-grid .full{grid-column:1/-1}'
++'.bk-grid input{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;outline:none}'
++'.bk-grid input:focus{border-color:#2F5597}.bk-msg{min-height:18px;font-size:12px;color:#B91C1C;margin-top:8px}.bk-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #E5E7EB}'
++'.bk-foot button{padding:7px 16px;border-radius:7px;border:1px solid #CBD5E1;background:#fff;cursor:pointer;font-size:13px}'
++'.bk-foot .bk-primary{background:#2F5597;border-color:#2F5597;color:#fff}.bk-foot button:disabled{opacity:.6;cursor:default}'
++'.bk-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#274E13;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:10000}'
++'.bk-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}';
+(document.head||document.documentElement).appendChild(st);
+var mask=document.createElement('div');mask.id='bkMask';mask.className='bk-mask';
+mask.innerHTML='<div class="bk-modal"><div class="bk-head"><b id="bkTitle"></b><button type="button" id="bkX">×</button></div><div class="bk-body">'
++'<div id="bkRule" class="bk-rule"></div><div id="bkBusy" class="bk-busy"></div><div class="bk-grid">'
++'<label>开始时间 / Start<input id="bkStart" type="text" placeholder="09:00" maxlength="5"></label>'
++'<label>结束时间 / End<input id="bkEnd" type="text" placeholder="10:00" maxlength="5"></label>'
++'<label>预约人 / Booker<input id="bkBooker" type="text" maxlength="40"></label>'
++'<label class="full">会议主题 / Topic<input id="bkTopic" type="text" maxlength="120"></label>'
++'</div><div id="bkMsg" class="bk-msg"></div></div>'
++'<div class="bk-foot"><button type="button" id="bkCancel"></button><button type="button" id="bkSubmit" class="bk-primary"></button></div></div>';
+document.body.appendChild(mask);
+$('bkX').onclick=closeModal;$('bkCancel').onclick=closeModal;$('bkSubmit').onclick=submit;
+mask.onclick=function(e){if(e.target===mask)closeModal();};
+document.addEventListener('click',function(e){
+var t=e.target&&e.target.getAttribute&&e.target.getAttribute('data-bk-btn');
+if(t){var cell=e.target.closest('.cal-cell');if(cell)openModal(String(cell.getAttribute('data-day')||''));}
+});
+function ensureNotice(){
+if($('bkNotice'))return;
+var host=document.querySelector('.legend');
+if(!host)host=document.querySelector('.calendar-scroll');
+if(!host||!host.parentNode)return;
+var d=document.createElement('div');d.id='bkNotice';d.className='bk-notice';d.textContent=noticeText();
+host.parentNode.insertBefore(d,host.nextSibling);
+}
+ensureNotice();apply();load();
+setInterval(load,4000);
+setInterval(function(){ensureNotice();apply();},500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>

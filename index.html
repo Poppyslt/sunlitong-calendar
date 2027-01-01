@@ -662,3 +662,4 @@ setInterval(function(){ensureNotice();apply();},500);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script>(function(){ function setText(){ var en=false; try{en=localStorage.getItem('sunlitong_lang_v1')==='en';}catch(e){} var badge=document.querySelector('.badge'),sub=document.querySelector('.subtitle'); if(badge)badge.textContent=en?'Click Book Slot':'点击预约时段预约'; if(sub)sub.textContent=en ? 'Meetings · Travel & Fixed Items · Click "Book Slot" in any date cell to add your meeting (no login; add only, no delete or edit)' : '会议安排 · 行程与固定事项 · 点击日期框内「预约时段」新增会议预约（无需登录，仅可新增、不可删除或修改）'; document.title=en ? "Lai's January 2027 Schedule Calendar (Booking)" : '赖老师 2027 年 1 月月历排期看板（可预约）'; } setText(); var b=document.getElementById('langBtn'); if(b)b.addEventListener('click',function(){setTimeout(setText,30);}); setInterval(setText,500); })();</script>
